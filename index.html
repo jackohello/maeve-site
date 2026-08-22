@@ -214,16 +214,25 @@
       bar.style.width = prog + '%';
       bar.style.transition = 'width 0.1s linear';
     }, 80);
-    function done() {
-      clearInterval(iv);
-      bar.style.width = '100%';
-      setTimeout(function() {
-        loader.style.opacity = '0';
-        loader.style.visibility = 'hidden';
-        document.documentElement.style.overflow = '';
-        document.documentElement.style.height = '';
-      }, 400);
-    }
+    var done = (function() {
+      var fired = false;
+      return function() {
+        if (fired) return;
+        fired = true;
+        clearInterval(iv);
+        clearTimeout(minTimer);
+        bar.style.width = '100%';
+        setTimeout(function() {
+          loader.style.opacity = '0';
+          loader.style.visibility = 'hidden';
+          setTimeout(function() {
+            loader.style.display = 'none';
+            document.documentElement.style.overflow = '';
+            document.documentElement.style.height = '';
+          }, 800);
+        }, 400);
+      };
+    })();
     // Dismiss after 4s minimum OR on load, whichever is later
     var minTimer = setTimeout(done, 4000);
     window.addEventListener('load', function() {
